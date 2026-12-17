@@ -32,14 +32,27 @@ let totalStars = Number(localStorage.getItem("numiStars")) || 0;
    2. FUNGSI BANTUAN
 ========================================== */
 
+// Menghasilkan angka acak
 function randomNumber(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+
+// Mengacak urutan array
 function shuffle(array) {
-    return [...array].sort(() => Math.random() - 0.5);
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = randomNumber(0, i);
+
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
 }
 
+
+// Mengatur tampilan angka
 function formatNumber(number) {
     if (Number.isInteger(number)) {
         return String(number);
@@ -48,7 +61,10 @@ function formatNumber(number) {
     return String(Number(number.toFixed(2)));
 }
 
+
+// Berpindah halaman
 function showPage(pageId) {
+
     const pages = [
         "home",
         "materi",
@@ -81,7 +97,10 @@ function showPage(pageId) {
     });
 }
 
+
+// Kembali ke halaman utama
 function showHome(scrollTarget = "home") {
+
     [
         "home",
         "materi",
@@ -102,14 +121,20 @@ function showHome(scrollTarget = "home") {
     });
 
     setTimeout(() => {
+
         document.getElementById(scrollTarget)?.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
+
     }, 50);
+
 }
 
+
+// Memperbarui informasi mode
 function updateModeDisplay() {
+
     const modeText = modeNames[currentMode];
 
     document.getElementById("active-mode-info").textContent =
@@ -117,20 +142,32 @@ function updateModeDisplay() {
 
     document.getElementById("playground-mode-label").textContent =
         "Mode: " + modeText;
+
 }
 
+
+// Memperbarui jumlah bintang
 function updateStars() {
+
     document.getElementById("total-stars").textContent =
         totalStars + " Bintang";
 
     localStorage.setItem("numiStars", totalStars);
+
 }
 
+
+// Menambahkan bintang
 function addStars(amount) {
+
     totalStars += amount;
+
     updateStars();
+
 }
 
+
+// Inisialisasi awal
 updateStars();
 updateModeDisplay();
 
@@ -139,22 +176,32 @@ updateModeDisplay();
    3. NAVIGASI BERANDA DAN MODE
 ========================================== */
 
+
 // Tombol Ayo Belajar
 document.getElementById("open-mode").addEventListener("click", function(event) {
+
     event.preventDefault();
 
     previousPage = "home";
+
     showPage("mode-selection");
+
 });
+
 
 // Tombol Mulai Petualangan = FREE
 document.getElementById("start-free").addEventListener("click", function(event) {
+
     event.preventDefault();
 
     currentMode = "free";
+
     updateModeDisplay();
+
     showHome("materi");
+
 });
+
 
 // Memilih mode
 document.querySelectorAll(".mode-card").forEach(button => {
@@ -166,30 +213,41 @@ document.querySelectorAll(".mode-card").forEach(button => {
         updateModeDisplay();
 
         if (previousPage === "playground") {
+
             showPlayground();
+
         } else {
+
             showHome("materi");
+
         }
 
     });
 
 });
 
+
 // Kembali dari pilihan mode
 document.getElementById("back-from-mode").addEventListener("click", function() {
 
     if (previousPage === "playground") {
+
         showPlayground();
+
     } else {
+
         showHome();
+
     }
 
 });
+
 
 // Ganti mode dari Playground
 document.getElementById("change-mode").addEventListener("click", function() {
 
     previousPage = "playground";
+
     showPage("mode-selection");
 
 });
@@ -199,14 +257,17 @@ document.getElementById("change-mode").addEventListener("click", function() {
    4. GENERATOR SOAL
 ========================================== */
 
+
+// Membuat pilihan jawaban
 function createOptions(answer) {
 
     let options = [answer];
 
     while (options.length < 4) {
 
-        let difference = randomNumber(1, 10);
-        let direction = Math.random() < 0.5 ? -1 : 1;
+        const difference = randomNumber(1, 10);
+
+        const direction = Math.random() < 0.5 ? -1 : 1;
 
         let wrongAnswer = answer + (difference * direction);
 
@@ -216,18 +277,23 @@ function createOptions(answer) {
             wrongAnswer !== answer &&
             !options.includes(wrongAnswer)
         ) {
+
             options.push(wrongAnswer);
+
         }
 
     }
 
     return shuffle(options).map(formatNumber);
+
 }
 
 
+// Membuat soal berdasarkan topik dan mode
 function generateQuestion(topic, mode = currentMode) {
 
     let a, b, answer, question;
+
 
     /* FREE DAN EASY */
 
@@ -239,28 +305,39 @@ function generateQuestion(topic, mode = currentMode) {
             b = randomNumber(1, 20);
 
             answer = a + b;
+
             question = `${a} + ${b} = ?`;
 
-        } else if (topic === "subtraction") {
+        }
+
+        else if (topic === "subtraction") {
 
             a = randomNumber(5, 30);
             b = randomNumber(1, a);
 
             answer = a - b;
+
             question = `${a} - ${b} = ?`;
 
-        } else if (topic === "multiplication") {
+        }
+
+        else if (topic === "multiplication") {
 
             a = randomNumber(1, 10);
             b = randomNumber(1, 10);
 
             answer = a * b;
+
             question = `${a} × ${b} = ?`;
 
-        } else if (topic === "division") {
+        }
+
+        else if (topic === "division") {
 
             b = randomNumber(1, 10);
+
             answer = randomNumber(1, 10);
+
             a = b * answer;
 
             question = `${a} ÷ ${b} = ?`;
@@ -268,6 +345,7 @@ function generateQuestion(topic, mode = currentMode) {
         }
 
     }
+
 
     /* MEDIUM */
 
@@ -279,28 +357,39 @@ function generateQuestion(topic, mode = currentMode) {
             b = randomNumber(20, 150);
 
             answer = a + b;
+
             question = `${a} + ${b} = ?`;
 
-        } else if (topic === "subtraction") {
+        }
+
+        else if (topic === "subtraction") {
 
             a = randomNumber(50, 250);
             b = randomNumber(10, a);
 
             answer = a - b;
+
             question = `${a} - ${b} = ?`;
 
-        } else if (topic === "multiplication") {
+        }
+
+        else if (topic === "multiplication") {
 
             a = randomNumber(5, 20);
             b = randomNumber(3, 12);
 
             answer = a * b;
+
             question = `${a} × ${b} = ?`;
 
-        } else if (topic === "division") {
+        }
+
+        else if (topic === "division") {
 
             b = randomNumber(2, 15);
+
             answer = randomNumber(5, 20);
+
             a = b * answer;
 
             question = `${a} ÷ ${b} = ?`;
@@ -308,6 +397,7 @@ function generateQuestion(topic, mode = currentMode) {
         }
 
     }
+
 
     /* HARD */
 
@@ -320,38 +410,50 @@ function generateQuestion(topic, mode = currentMode) {
 
             answer = a / 2 + b / 2;
 
-            question = `Berapakah hasil ${formatNumber(a / 2)} + ${formatNumber(b / 2)}?`;
+            question =
+                `Berapakah hasil ${formatNumber(a / 2)} + ${formatNumber(b / 2)}?`;
 
-        } else if (topic === "subtraction") {
+        }
+
+        else if (topic === "subtraction") {
 
             a = randomNumber(20, 80);
             b = randomNumber(5, 19);
 
             answer = a / 4 - b / 4;
 
-            question = `Berapakah hasil ${formatNumber(a / 4)} - ${formatNumber(b / 4)}?`;
+            question =
+                `Berapakah hasil ${formatNumber(a / 4)} - ${formatNumber(b / 4)}?`;
 
-        } else if (topic === "multiplication") {
+        }
+
+        else if (topic === "multiplication") {
 
             a = randomNumber(2, 10) * 10;
+
             b = randomNumber(10, 50);
 
             answer = (a / 100) * b;
 
             question = `${a}% dari ${b} adalah...?`;
 
-        } else if (topic === "division") {
+        }
+
+        else if (topic === "division") {
 
             a = randomNumber(2, 9);
+
             b = randomNumber(2, 9);
 
             answer = (a / 2) / (b / 2);
 
-            question = `Berapakah hasil ${formatNumber(a / 2)} ÷ ${formatNumber(b / 2)}?`;
+            question =
+                `Berapakah hasil ${formatNumber(a / 2)} ÷ ${formatNumber(b / 2)}?`;
 
         }
 
     }
+
 
     answer = Number(answer.toFixed(2));
 
@@ -368,31 +470,46 @@ function generateQuestion(topic, mode = currentMode) {
    5. SOAL CAMPURAN
 ========================================== */
 
+
+// Menghitung FPB
 function calculateGCD(a, b) {
 
     while (b !== 0) {
+
         let temp = b;
+
         b = a % b;
+
         a = temp;
+
     }
 
     return a;
+
 }
 
+
+// Menghitung KPK
 function calculateLCM(a, b) {
+
     return (a * b) / calculateGCD(a, b);
+
 }
 
 
+// Membuat soal campuran
 function generateMixedQuestion() {
 
     if (currentMode === "hard") {
 
         const type = randomNumber(1, 4);
 
+
+        // KPK
         if (type === 1) {
 
             let a = randomNumber(2, 8);
+
             let b = randomNumber(2, 8);
 
             return {
@@ -402,9 +519,12 @@ function generateMixedQuestion() {
 
         }
 
+
+        // FPB
         if (type === 2) {
 
             let a = randomNumber(12, 36);
+
             let b = randomNumber(12, 36);
 
             return {
@@ -414,6 +534,8 @@ function generateMixedQuestion() {
 
         }
 
+
+        // Persentase
         if (type === 3) {
 
             let a = randomNumber(2, 9) * 10;
@@ -426,6 +548,7 @@ function generateMixedQuestion() {
         }
 
     }
+
 
     const topics = [
         "addition",
@@ -447,6 +570,8 @@ function generateMixedQuestion() {
 
 let currentQuiz = null;
 
+
+// Memulai quiz
 function startQuiz(topic, isMixed = false) {
 
     currentQuiz = {
@@ -457,6 +582,7 @@ function startQuiz(topic, isMixed = false) {
         score: 0,
         correct: 0
     };
+
 
     for (let i = 0; i < (isMixed ? 8 : 5); i++) {
 
@@ -470,12 +596,15 @@ function startQuiz(topic, isMixed = false) {
 
     }
 
+
     showPage("latihan");
+
     renderQuizQuestion();
 
 }
 
 
+// Menampilkan soal quiz
 function renderQuizQuestion() {
 
     const container = document.getElementById("quiz-content");
@@ -484,22 +613,31 @@ function renderQuizQuestion() {
 
     const total = currentQuiz.questions.length;
 
+
     container.innerHTML = `
 
         <div class="quiz-progress">
             <p>Soal ${currentQuiz.index + 1} dari ${total}</p>
         </div>
 
-        <h2>${currentQuiz.mixed ? "🌟 Tantangan Campuran" : "📚 Ayo Belajar!"}</h2>
+        <h2>
+            ${currentQuiz.mixed
+                ? "🌟 Tantangan Campuran"
+                : "📚 Ayo Belajar!"}
+        </h2>
 
-        <p>Mode: <strong>${modeNames[currentMode]}</strong></p>
+        <p>
+            Mode: <strong>${modeNames[currentMode]}</strong>
+        </p>
 
         <h3>${question.question}</h3>
 
         <div class="answer-options">
 
             ${question.options.map(option => `
-                <button class="answer-btn" data-answer="${option}">
+                <button
+                    class="answer-btn"
+                    data-answer="${option}">
                     ${option}
                 </button>
             `).join("")}
@@ -509,6 +647,7 @@ function renderQuizQuestion() {
         <p id="quiz-feedback"></p>
 
     `;
+
 
     container.querySelectorAll(".answer-btn").forEach(button => {
 
@@ -523,16 +662,20 @@ function renderQuizQuestion() {
 }
 
 
+// Memeriksa jawaban quiz
 function checkQuizAnswer(selectedAnswer) {
 
     const question = currentQuiz.questions[currentQuiz.index];
 
     const buttons = document.querySelectorAll(".answer-btn");
+
     const feedback = document.getElementById("quiz-feedback");
+
 
     buttons.forEach(button => {
         button.disabled = true;
     });
+
 
     if (selectedAnswer === question.answer) {
 
@@ -542,7 +685,7 @@ function checkQuizAnswer(selectedAnswer) {
 
         feedback.textContent = "🎉 Hebat! Jawabanmu benar!";
 
-        feedback.style.color = "#36A879";
+        feedback.style.color = "#00A85A";
 
     } else {
 
@@ -550,61 +693,72 @@ function checkQuizAnswer(selectedAnswer) {
             "Belum tepat! Jawaban yang benar adalah " +
             formatNumber(question.answer);
 
-        feedback.style.color = "#E46F65";
+        feedback.style.color = "#FF2E63";
 
     }
+
 
     const container = document.getElementById("quiz-content");
 
     const nextButton = document.createElement("button");
+
+    nextButton.className = "main-btn quiz-next-btn";
 
     nextButton.textContent =
         currentQuiz.index === currentQuiz.questions.length - 1
             ? "Lihat Hasil →"
             : "Soal Berikutnya →";
 
-    nextButton.className = "main-btn";
-
-    nextButton.style.marginTop = "20px";
 
     nextButton.addEventListener("click", function() {
 
         currentQuiz.index++;
 
         if (currentQuiz.index < currentQuiz.questions.length) {
+
             renderQuizQuestion();
+
         } else {
+
             finishQuiz();
+
         }
 
     });
+
 
     container.appendChild(nextButton);
 
 }
 
 
+// Menampilkan hasil quiz
 function finishQuiz() {
 
     showPage("hasil");
+
 
     const percentage = Math.round(
         (currentQuiz.correct / currentQuiz.questions.length) * 100
     );
 
+
     document.getElementById("score-content").innerHTML = `
 
-        <div style="font-size:65px;">🏆</div>
+        <div class="game-result-icon">🏆</div>
 
         <h2>Selamat! Kamu Sudah Menyelesaikan Latihan!</h2>
 
-        <h1 style="font-size:45px;color:#E7A52D;">
+        <h1 style="font-size:45px;color:#FF7A00;">
             ${currentQuiz.score}
         </h1>
 
         <p>Total Skor</p>
 
-        <p>Jawaban benar: ${currentQuiz.correct} dari ${currentQuiz.questions.length}</p>
+        <p>
+            Jawaban benar:
+            ${currentQuiz.correct} dari ${currentQuiz.questions.length}
+        </p>
 
         <p>Ketepatan: ${percentage}%</p>
 
@@ -620,12 +774,18 @@ function finishQuiz() {
 
     `;
 
+
     document.getElementById("retry-quiz").addEventListener("click", function() {
+
         startQuiz(currentQuiz.topic, currentQuiz.mixed);
+
     });
 
+
     document.getElementById("result-home").addEventListener("click", function() {
+
         showHome("materi");
+
     });
 
 }
@@ -667,9 +827,12 @@ document.getElementById("back-button").addEventListener("click", function() {
    7. PLAYGROUND
 ========================================== */
 
+
+// Menampilkan Playground
 function showPlayground() {
 
     updateModeDisplay();
+
     updateStars();
 
     showPage("playground");
@@ -702,19 +865,20 @@ document.querySelectorAll(".game-card").forEach(card => {
 
         const game = this.dataset.game;
 
+
         if (game === "guess") {
             startHuntGame();
         }
 
-        if (game === "truefalse") {
+        else if (game === "truefalse") {
             startTrueFalseGame();
         }
 
-        if (game === "matching") {
+        else if (game === "matching") {
             startMatchingGame();
         }
 
-        if (game === "adventure") {
+        else if (game === "adventure") {
             startAdventureGame();
         }
 
@@ -732,6 +896,8 @@ let huntScore = 0;
 let huntTarget = 0;
 let huntChoices = [];
 
+
+// Rentang angka berdasarkan mode
 function getHuntRange() {
 
     if (currentMode === "easy" || currentMode === "free") {
@@ -747,10 +913,51 @@ function getHuntRange() {
 }
 
 
+// Mengembalikan struktur awal game berburu angka
+function resetHuntLayout() {
+
+    document.querySelector(".hunt-container").innerHTML = `
+
+        <div class="hunt-mascot">🧸</div>
+
+        <p id="hunt-progress">Misi 1 dari 5</p>
+
+        <h2>Temukan angka...</h2>
+
+        <div class="target-number" id="target-number">
+            7
+        </div>
+
+        <p id="hunt-instruction">
+            Ayo cari angka yang diminta NUMI!
+        </p>
+
+        <div class="number-grid" id="number-grid"></div>
+
+        <p id="hunt-feedback"></p>
+
+        <h3 id="hunt-score">⭐ 0 Bintang</h3>
+
+        <button id="hunt-next" hidden>
+            Misi Berikutnya →
+        </button>
+
+    `;
+
+
+    document.getElementById("hunt-next").addEventListener("click", nextHuntRound);
+
+}
+
+
+// Memulai game berburu angka
 function startHuntGame() {
 
     huntRound = 1;
+
     huntScore = 0;
+
+    resetHuntLayout();
 
     showPage("hunt-page");
 
@@ -759,6 +966,7 @@ function startHuntGame() {
 }
 
 
+// Menampilkan ronde berburu angka
 function renderHuntRound() {
 
     const range = getHuntRange();
@@ -766,6 +974,7 @@ function renderHuntRound() {
     huntTarget = randomNumber(range[0], range[1]);
 
     huntChoices = [huntTarget];
+
 
     while (huntChoices.length < 12) {
 
@@ -777,7 +986,9 @@ function renderHuntRound() {
 
     }
 
+
     huntChoices = shuffle(huntChoices);
+
 
     document.getElementById("hunt-progress").textContent =
         `Misi ${huntRound} dari 5`;
@@ -795,9 +1006,11 @@ function renderHuntRound() {
 
     document.getElementById("hunt-next").hidden = true;
 
+
     const grid = document.getElementById("number-grid");
 
     grid.innerHTML = "";
+
 
     huntChoices.forEach(number => {
 
@@ -818,13 +1031,16 @@ function renderHuntRound() {
 }
 
 
+// Memeriksa jawaban berburu angka
 function checkHuntAnswer(number) {
 
     const buttons = document.querySelectorAll("#number-grid button");
 
+
     buttons.forEach(button => {
         button.disabled = true;
     });
+
 
     if (number === huntTarget) {
 
@@ -834,11 +1050,12 @@ function checkHuntAnswer(number) {
 
         addStars(reward);
 
+
         document.getElementById("hunt-feedback").textContent =
             "🎉 Benar! Kamu berhasil menemukan angkanya!";
 
         document.getElementById("hunt-feedback").style.color =
-            "#36A879";
+            "#00A85A";
 
     } else {
 
@@ -846,28 +1063,35 @@ function checkHuntAnswer(number) {
             "Yah, belum tepat! Angka yang dicari adalah " + huntTarget;
 
         document.getElementById("hunt-feedback").style.color =
-            "#E46F65";
+            "#FF2E63";
 
     }
 
+
     document.getElementById("hunt-score").textContent =
         "⭐ " + huntScore + " Bintang";
+
 
     const nextButton = document.getElementById("hunt-next");
 
     nextButton.hidden = false;
 
+
     if (huntRound === 5) {
+
         nextButton.textContent = "Selesai 🎉";
+
     } else {
+
         nextButton.textContent = "Misi Berikutnya →";
+
     }
 
 }
 
 
 // Misi berikutnya
-document.getElementById("hunt-next").addEventListener("click", function() {
+function nextHuntRound() {
 
     if (huntRound < 5) {
 
@@ -879,13 +1103,15 @@ document.getElementById("hunt-next").addEventListener("click", function() {
 
         document.querySelector(".hunt-container").innerHTML = `
 
-            <div style="font-size:65px;">🏆</div>
+            <div class="game-result-icon">🏆</div>
 
             <h2>Petualangan Selesai!</h2>
 
             <p>Kamu sudah menyelesaikan 5 misi NUMI!</p>
 
-            <h2>⭐ ${huntScore} Bintang</h2>
+            <h2 class="game-result-score">
+                ⭐ ${huntScore} Bintang
+            </h2>
 
             <button id="hunt-finish">
                 Kembali ke Playground
@@ -893,13 +1119,20 @@ document.getElementById("hunt-next").addEventListener("click", function() {
 
         `;
 
+
         document.getElementById("hunt-finish").addEventListener("click", function() {
+
             showPlayground();
+
         });
 
     }
 
-});
+}
+
+
+// Tombol misi pertama dan berikutnya
+document.getElementById("hunt-next").addEventListener("click", nextHuntRound);
 
 
 // Kembali dari berburu angka
@@ -918,12 +1151,16 @@ let trueFalseRound = 1;
 let trueFalseScore = 0;
 let trueFalseCorrect = false;
 
+
+// Memulai game benar atau salah
 function startTrueFalseGame() {
 
     trueFalseRound = 1;
+
     trueFalseScore = 0;
 
     showPage("game-page");
+
 
     document.getElementById("game-page-title").textContent =
         "⚡ Benar atau Salah";
@@ -931,11 +1168,13 @@ function startTrueFalseGame() {
     document.getElementById("game-page-description").textContent =
         "Perhatikan soal dan tentukan jawabannya!";
 
+
     renderTrueFalseRound();
 
 }
 
 
+// Menampilkan ronde benar atau salah
 function renderTrueFalseRound() {
 
     const question = generateMixedQuestion();
@@ -944,6 +1183,7 @@ function renderTrueFalseRound() {
 
     let displayedAnswer = question.answer;
 
+
     if (!showCorrectAnswer) {
 
         displayedAnswer += randomNumber(1, 5) *
@@ -951,11 +1191,14 @@ function renderTrueFalseRound() {
 
     }
 
+
     displayedAnswer = Number(displayedAnswer.toFixed(2));
 
     trueFalseCorrect = showCorrectAnswer;
 
+
     const container = document.getElementById("game-play-content");
+
 
     container.innerHTML = `
 
@@ -965,13 +1208,13 @@ function renderTrueFalseRound() {
             ${question.question}
         </h2>
 
-        <div style="font-size:35px;font-weight:900;margin:20px;">
+        <div class="displayed-answer">
             ${formatNumber(displayedAnswer)}
         </div>
 
         <p>Apakah jawaban di atas benar?</p>
 
-        <div style="margin-top:25px;">
+        <div class="truefalse-options">
 
             <button id="answer-true">
                 ✅ BENAR
@@ -987,26 +1230,36 @@ function renderTrueFalseRound() {
 
     `;
 
+
     document.getElementById("answer-true").addEventListener("click", function() {
+
         checkTrueFalse(true, showCorrectAnswer);
+
     });
 
+
     document.getElementById("answer-false").addEventListener("click", function() {
+
         checkTrueFalse(false, showCorrectAnswer);
+
     });
 
 }
 
 
+// Memeriksa jawaban benar atau salah
 function checkTrueFalse(selected, actual) {
 
     const buttons = document.querySelectorAll("#game-play-content button");
+
 
     buttons.forEach(button => {
         button.disabled = true;
     });
 
+
     const feedback = document.getElementById("truefalse-feedback");
+
 
     if (selected === actual) {
 
@@ -1016,25 +1269,29 @@ function checkTrueFalse(selected, actual) {
 
         addStars(reward);
 
+
         feedback.textContent = "🎉 Tepat sekali!";
 
-        feedback.style.color = "#36A879";
+        feedback.style.color = "#00A85A";
 
     } else {
 
-        feedback.textContent = "Belum tepat, ayo coba lagi di soal berikutnya!";
+        feedback.textContent =
+            "Belum tepat, ayo coba lagi di soal berikutnya!";
 
-        feedback.style.color = "#E46F65";
+        feedback.style.color = "#FF2E63";
 
     }
 
+
     const next = document.createElement("button");
+
+    next.className = "game-next-btn";
 
     next.textContent = trueFalseRound === 5
         ? "Lihat Hasil →"
         : "Soal Berikutnya →";
 
-    next.style.marginTop = "20px";
 
     next.addEventListener("click", function() {
 
@@ -1055,6 +1312,7 @@ function checkTrueFalse(selected, actual) {
 
     });
 
+
     document.getElementById("game-play-content").appendChild(next);
 
 }
@@ -1069,11 +1327,16 @@ let matchingScore = 0;
 let matchingMatched = 0;
 let matchingPairs = [];
 
+
+// Memulai game pasangkan hasil
 function startMatchingGame() {
 
     matchingSelected = null;
+
     matchingScore = 0;
+
     matchingMatched = 0;
+
 
     const topics = [
         "addition",
@@ -1081,6 +1344,7 @@ function startMatchingGame() {
         "multiplication",
         "division"
     ];
+
 
     matchingPairs = topics.map((topic, index) => {
 
@@ -1094,7 +1358,9 @@ function startMatchingGame() {
 
     });
 
+
     showPage("game-page");
+
 
     document.getElementById("game-page-title").textContent =
         "🧩 Pasangkan Hasil";
@@ -1102,16 +1368,19 @@ function startMatchingGame() {
     document.getElementById("game-page-description").textContent =
         "Cocokkan setiap soal dengan hasil yang tepat!";
 
+
     renderMatchingGame();
 
 }
 
 
+// Menampilkan papan matching
 function renderMatchingGame() {
 
     const container = document.getElementById("game-play-content");
 
     const answers = shuffle(matchingPairs);
+
 
     container.innerHTML = `
 
@@ -1121,27 +1390,27 @@ function renderMatchingGame() {
             Pilih satu soal, lalu pilih jawabannya.
         </p>
 
-        <div class="matching-grid"
-            style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="matching-grid">
 
             <div id="matching-questions">
 
                 ${matchingPairs.map(pair => `
-                    <button class="matching-question"
-                        data-id="${pair.id}"
-                        style="display:block;width:100%;margin:8px 0;">
+                    <button
+                        class="matching-question"
+                        data-id="${pair.id}">
                         ${pair.question} = ?
                     </button>
                 `).join("")}
 
             </div>
 
+
             <div id="matching-answers">
 
                 ${answers.map(pair => `
-                    <button class="matching-answer"
-                        data-id="${pair.id}"
-                        style="display:block;width:100%;margin:8px 0;">
+                    <button
+                        class="matching-answer"
+                        data-id="${pair.id}">
                         ${formatNumber(pair.answer)}
                     </button>
                 `).join("")}
@@ -1150,29 +1419,41 @@ function renderMatchingGame() {
 
         </div>
 
-        <p id="matching-feedback" style="margin-top:20px;"></p>
+        <p id="matching-feedback"></p>
 
     `;
 
+
+    // Memilih soal
     document.querySelectorAll(".matching-question").forEach(button => {
 
         button.addEventListener("click", function() {
 
+            if (this.disabled) return;
+
             matchingSelected = Number(this.dataset.id);
 
+
             document.querySelectorAll(".matching-question").forEach(item => {
-                item.style.borderColor = "#E6E9F0";
+
+                item.classList.remove("selected");
+
             });
 
-            this.style.borderColor = "#6C8FF5";
+
+            this.classList.add("selected");
 
         });
 
     });
 
+
+    // Memilih jawaban
     document.querySelectorAll(".matching-answer").forEach(button => {
 
         button.addEventListener("click", function() {
+
+            if (this.disabled) return;
 
             checkMatchingAnswer(Number(this.dataset.id), this);
 
@@ -1183,6 +1464,7 @@ function renderMatchingGame() {
 }
 
 
+// Memeriksa pasangan jawaban
 function checkMatchingAnswer(answerId, answerButton) {
 
     if (matchingSelected === null) {
@@ -1194,9 +1476,11 @@ function checkMatchingAnswer(answerId, answerButton) {
 
     }
 
+
     const selectedPair = matchingPairs.find(
         pair => pair.id === matchingSelected
     );
+
 
     if (selectedPair.id === answerId) {
 
@@ -1204,13 +1488,21 @@ function checkMatchingAnswer(answerId, answerButton) {
             `.matching-question[data-id="${matchingSelected}"]`
         );
 
+
         questionButton.disabled = true;
+
         answerButton.disabled = true;
 
-        questionButton.style.background = "#D9F4E9";
-        answerButton.style.background = "#D9F4E9";
+
+        questionButton.classList.remove("selected");
+
+        questionButton.classList.add("matched");
+
+        answerButton.classList.add("matched");
+
 
         matchingMatched++;
+
 
         const reward = modePoints[currentMode];
 
@@ -1218,18 +1510,23 @@ function checkMatchingAnswer(answerId, answerButton) {
 
         addStars(reward);
 
+
         document.getElementById("matching-feedback").textContent =
             "🎉 Pasangan yang benar!";
 
         document.getElementById("matching-feedback").style.color =
-            "#36A879";
+            "#00A85A";
+
 
         matchingSelected = null;
+
 
         if (matchingMatched === 4) {
 
             setTimeout(() => {
+
                 finishMiniGame("Pasangkan Hasil", matchingScore);
+
             }, 600);
 
         }
@@ -1240,7 +1537,7 @@ function checkMatchingAnswer(answerId, answerButton) {
             "Belum cocok! Coba periksa lagi.";
 
         document.getElementById("matching-feedback").style.color =
-            "#E46F65";
+            "#FF2E63";
 
     }
 
@@ -1255,12 +1552,16 @@ let adventureRound = 1;
 let adventureScore = 0;
 let adventureQuestion = null;
 
+
+// Memulai Misi NUMI
 function startAdventureGame() {
 
     adventureRound = 1;
+
     adventureScore = 0;
 
     showPage("game-page");
+
 
     document.getElementById("game-page-title").textContent =
         "🏆 Misi NUMI";
@@ -1268,11 +1569,13 @@ function startAdventureGame() {
     document.getElementById("game-page-description").textContent =
         "Selesaikan semua misi untuk membantu NUMI!";
 
+
     renderAdventureRound();
 
 }
 
 
+// Menampilkan ronde misi
 function renderAdventureRound() {
 
     adventureQuestion = generateMixedQuestion();
@@ -1281,11 +1584,13 @@ function renderAdventureRound() {
         adventureQuestion.answer
     );
 
+
     const container = document.getElementById("game-play-content");
+
 
     container.innerHTML = `
 
-        <div style="font-size:45px;">🧸</div>
+        <div class="adventure-mascot">🧸</div>
 
         <h3>Misi ${adventureRound} dari 5</h3>
 
@@ -1296,7 +1601,8 @@ function renderAdventureRound() {
         <div class="adventure-options">
 
             ${adventureQuestion.options.map(option => `
-                <button class="adventure-answer"
+                <button
+                    class="adventure-answer"
                     data-answer="${option}">
                     ${option}
                 </button>
@@ -1307,6 +1613,7 @@ function renderAdventureRound() {
         <p id="adventure-feedback"></p>
 
     `;
+
 
     document.querySelectorAll(".adventure-answer").forEach(button => {
 
@@ -1321,15 +1628,19 @@ function renderAdventureRound() {
 }
 
 
+// Memeriksa jawaban misi
 function checkAdventureAnswer(answer) {
 
     const buttons = document.querySelectorAll(".adventure-answer");
+
 
     buttons.forEach(button => {
         button.disabled = true;
     });
 
+
     const feedback = document.getElementById("adventure-feedback");
+
 
     if (answer === adventureQuestion.answer) {
 
@@ -1339,9 +1650,10 @@ function checkAdventureAnswer(answer) {
 
         addStars(reward);
 
+
         feedback.textContent = "🌟 Misi berhasil!";
 
-        feedback.style.color = "#36A879";
+        feedback.style.color = "#00A85A";
 
     } else {
 
@@ -1349,17 +1661,19 @@ function checkAdventureAnswer(answer) {
             "Belum berhasil! Jawaban yang benar adalah " +
             formatNumber(adventureQuestion.answer);
 
-        feedback.style.color = "#E46F65";
+        feedback.style.color = "#FF2E63";
 
     }
 
+
     const next = document.createElement("button");
+
+    next.className = "game-next-btn";
 
     next.textContent = adventureRound === 5
         ? "Selesaikan Misi 🏆"
         : "Misi Berikutnya →";
 
-    next.style.marginTop = "20px";
 
     next.addEventListener("click", function() {
 
@@ -1377,6 +1691,7 @@ function checkAdventureAnswer(answer) {
 
     });
 
+
     document.getElementById("game-play-content").appendChild(next);
 
 }
@@ -1390,15 +1705,16 @@ function finishMiniGame(gameName, score) {
 
     const container = document.getElementById("game-play-content");
 
+
     container.innerHTML = `
 
-        <div style="font-size:65px;">🏆</div>
+        <div class="game-result-icon">🏆</div>
 
         <h2>Permainan Selesai!</h2>
 
         <p>Kamu berhasil menyelesaikan ${gameName}!</p>
 
-        <h2 style="color:#E7A52D;margin:20px;">
+        <h2 class="game-result-score">
             ⭐ ${score} Bintang
         </h2>
 
@@ -1407,6 +1723,7 @@ function finishMiniGame(gameName, score) {
         </button>
 
     `;
+
 
     document.getElementById("mini-game-back").addEventListener("click", function() {
 
@@ -1430,6 +1747,7 @@ document.getElementById("back-to-playground").addEventListener("click", function
 ========================================== */
 
 updateStars();
+
 updateModeDisplay();
 
 showHome();
